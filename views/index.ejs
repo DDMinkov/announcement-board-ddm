@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Дошка оголошень</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📋 Дошка оголошень</h1>
+      <a href="/announcements" class="btn btn-primary">Додати оголошення</a>
+    </header>
+
+    <section class="filters-section">
+      <form action="/" method="GET" class="search-sort-form">
+        <div class="search-group">
+          <input type="text" name="search" value="<%= search %>" placeholder="Шукати оголошення...">
+          <button type="submit" class="btn">Знайти</button>
+        </div>
+        <div class="sort-group">
+          <select name="sort" onchange="this.form.submit()">
+            <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>Новіші спочатку</option>
+            <option value="oldest" <%= sort === 'oldest' ? 'selected' : '' %>>Старіші спочатку</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <main class="announcements-list">
+      <% if (announcements.length === 0) { %>
+        <p class="no-data">Оголошень не знайдено</p>
+      <% } else { %>
+        <div class="grid">
+          <% announcements.forEach(ann => { %>
+            <div class="card">
+              <span class="badge"><%= categoryNames[ann.category] %></span>
+              <h3 class="card-title"><%= ann.title %></h3>
+              <p class="card-desc">
+                <%= ann.description.length > 100 ? ann.description.substring(0, 100) + '...' : ann.description %>
+              </p>
+              <div class="card-footer">
+                <span class="price"><%= ann.price %> грн</span>
+                <span class="date"><%= formatDate(ann.createdAt) %></span>
+              </div>
+              <a href="/announcements/<%= ann.id %>" class="card-link">Детальніше →</a>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </main>
+
+    <% if (totalPages > 1) { %>
+      <nav class="pagination">
+        <% if (currentPage > 1) { %>
+          <a href="/?page=<%= currentPage - 1 %>&search=<%= encodeURIComponent(search) %>&sort=<%= sort %>" class="btn-page">Попередня</a>
+        <% } else { %>
+          <span class="btn-page disabled">Попередня</span>
+        <% } %>
+
+        <% for (let i = 1; i <= totalPages; i++) { %>
+          <a href="/?page=<%= i %>&search=<%= encodeURIComponent(search) %>&sort=<%= sort %>" class="btn-page <%= currentPage === i ? 'active' : '' %>">
+            <%= i %>
+          </a>
+        <% } %>
+
+        <% if (currentPage < totalPages) { %>
+          <a href="/?page=<%= currentPage + 1 %>&search=<%= encodeURIComponent(search) %>&sort=<%= sort %>" class="btn-page">Наступна</a>
+        <% } else { %>
+          <span class="btn-page disabled">Наступна</span>
+        <% } %>
+      </nav>
+    <% } %>
+  </div>
+</body>
+</html>

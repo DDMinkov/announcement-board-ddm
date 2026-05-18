@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title><%= announcement.title %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container spec-container">
+    <a href="/" class="back-link">← На головну сторінку</a>
+    
+    <article class="full-announcement">
+      <div class="meta-top">
+        <span class="badge"><%= categoryNames[announcement.category] %></span>
+      </div>
+      
+      <h1><%= announcement.title %></h1>
+      
+      <div class="info-bar">
+        <span class="price-large">Ціна: <%= announcement.price %> грн</span>
+        <span class="date-published">Опубліковано: <%= formatDate(announcement.createdAt) %></span>
+      </div>
+
+      <div class="description-content">
+        <p><%= announcement.description %></p>
+      </div>
+
+      <div class="contacts-block">
+        <h3>Контакти:</h3>
+        <p><%= announcement.contactInfo %></p>
+      </div>
+
+      <button id="delete-btn" class="btn btn-danger">Видалити</button>
+    </article>
+  </div>
+
+  <script>
+    const deleteBtn = document.querySelector('#delete-btn');
+    const announcementId = <%= announcement.id %>;
+
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Ви впевнені що хочете видалити це оголошення?')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/announcements/${announcementId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.status === 204) {
+          window.location.href = '/';
+        } else {
+          alert('Помилка при видаленні з сервера');
+        }
+      } catch (error) {
+        alert('Помилка з\'єднання. Спробуйте пізніше.');
+      }
+    });
+  </script>
+</body>
+</html>
